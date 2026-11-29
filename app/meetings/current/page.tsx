@@ -1,5 +1,10 @@
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Current Meeting',
+};
 
 export default async function CurrentMeetingPage() {
   await connection();

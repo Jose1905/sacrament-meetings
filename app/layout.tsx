@@ -15,8 +15,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sacrament Meetings",
+  title: {
+    default: "David Vega | Sacrament Meetings",
+    template: "%s | Sacrament Meetings"
+  },
   description: "A simple schedule for ward sacrament meetings.",
+  metadataBase: new URL('https://your-portfolio-url.vercel.app')
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

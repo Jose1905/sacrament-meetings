@@ -2,6 +2,32 @@ import { Suspense } from "react";
 import { getMeetingById } from "@/lib/meetings-db";
 import { notFound } from "next/navigation";
 import EditMeetingForm from "@/components/edit-meeting-form";
+import type { Metadata } from 'next';
+
+type Props = {
+  params: Promise<{ id: string }>;
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const meeting = await getMeetingById(Number(id));
+
+  if (!meeting) {
+    return {
+      title: 'meeting Not Found',
+      description: 'The requested portfolio meeting could not be found.',
+    };
+  }
+
+  return {
+    title: meeting.date,
+    description: meeting.meetingType,
+    openGraph: {
+      title: meeting.date,
+      description: meeting.meetingType,
+    },
+  };
+}
 
 type EditPageProps = { params: Promise<{ id: string }> };
 
@@ -36,12 +62,16 @@ async function EditMeetingContent({ params }: EditPageProps) {
   );
 }
 
-export default function Page({ params }: EditPageProps) {
+export default async function Page({ params }: EditPageProps) {
+  const { id } = await params;
+  const meeting = await getMeetingById(Number(id));
+
+  if (!meeting) notFound();
   return (
     <Suspense
       fallback={
         <main className="mx-auto w-full max-w-6xl px-gutter py-12">
-          <p role="status">Loading meeting form...</p>
+          <p role="status">Loading meeting form... {meeting.date}</p>
         </main>
       }
     >

@@ -2,6 +2,11 @@ import { Suspense } from "react";
 import MeetingDetail from "@/components/MeetingDetail";
 import { getMeetingById } from "@/lib/meetings-db";
 import { notFound } from "next/navigation";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Meeting Details',
+};
 
 export default function MeetingPage({
   params,

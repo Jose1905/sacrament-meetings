@@ -1,4 +1,9 @@
 import CreateMeetingForm from "@/components/create-meeting-form";
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'New Meeting',
+};
 
 export default async function NewMeeetingPage() {
   return (
