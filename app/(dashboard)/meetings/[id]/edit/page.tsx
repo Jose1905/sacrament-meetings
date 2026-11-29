@@ -62,16 +62,12 @@ async function EditMeetingContent({ params }: EditPageProps) {
   );
 }
 
-export default async function Page({ params }: EditPageProps) {
-  const { id } = await params;
-  const meeting = await getMeetingById(Number(id));
-
-  if (!meeting) notFound();
+export default function Page({ params }: EditPageProps) {
   return (
     <Suspense
       fallback={
         <main className="mx-auto w-full max-w-6xl px-gutter py-12">
-          <p role="status">Loading meeting form... {meeting.date}</p>
+          <p role="status">Loading meeting form...</p>
         </main>
       }
     >
