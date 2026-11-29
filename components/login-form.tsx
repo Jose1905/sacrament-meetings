@@ -10,19 +10,58 @@ export function LoginForm() {
   );
 
   return (
-    <form action={formAction}>
+    <form action={formAction} className="space-y-5">
       <div>
-        <label htmlFor="email">Email</label>
-        <input id="email" type="email" name="email" required />
+        <label
+          htmlFor="email"
+          className="mb-2 block text-sm font-medium text-foreground"
+        >
+          Email
+        </label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          className="block min-h-11 w-full rounded-md border border-line bg-white px-3.5 text-sm text-foreground outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/15"
+          required
+        />
       </div>
       <div>
-        <label htmlFor="password">Password</label>
-        <input id="password" type="password" name="password" minLength={6} required />
+        <label
+          htmlFor="password"
+          className="mb-2 block text-sm font-medium text-foreground"
+        >
+          Password
+        </label>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          minLength={6}
+          placeholder="Enter your password"
+          className="block min-h-11 w-full rounded-md border border-line bg-white px-3.5 text-sm text-foreground outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/15"
+          required
+        />
       </div>
-      <button aria-disabled={isPending} type="submit">
+      {errorMessage && (
+        <p
+          role="alert"
+          className="rounded-md border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700"
+        >
+          {errorMessage}
+        </p>
+      )}
+      <button
+        aria-disabled={isPending}
+        disabled={isPending}
+        type="submit"
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-surface transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      >
         {isPending ? 'Signing in...' : 'Sign In'}
       </button>
-      {errorMessage && <p role="alert">{errorMessage}</p>}
     </form>
   );
 }

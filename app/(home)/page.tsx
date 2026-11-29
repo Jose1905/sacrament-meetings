@@ -2,10 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getMeetingsCount } from "@/lib/meetings-db";
+import { connection } from "next/server";
+import { auth } from "@/auth";
 
 export default function Home() {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-gutter py-10 sm:py-14">
+      <Suspense fallback={null}>
+        <UserWelcome />
+      </Suspense>
       <section className="grid items-center gap-8 sm:grid-cols-[minmax(0,1fr)_minmax(18rem,0.9fr)] sm:gap-12">
         <div>
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-accent">
@@ -51,7 +56,17 @@ export default function Home() {
   );
 }
 
+async function UserWelcome() {
+  await connection();
+  const session = await auth();
+
+  if (!session?.user) return null;
+
+  return <p>Welcome, {session.user.email}!</p>;
+}
+
 async function MeetingsCount() {
+  await connection();
   let count: number | null = null;
 
   try {

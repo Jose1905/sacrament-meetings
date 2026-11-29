@@ -1,7 +1,9 @@
 import Link from "next/link";
 import NavLinks from "@/components/NavLinks";
+import { SignOutButton } from "@/components/sign-out-button";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { auth } from "@/auth";
 
 async function CurrentDate() {
   await connection();
@@ -17,6 +19,17 @@ async function CurrentDate() {
   }).format(date);
 
   return <time dateTime={dateTime}>{label}</time>;
+}
+
+async function HeaderNavLinks() {
+  await connection();
+  const session = await auth();
+  return (
+    <NavLinks
+      isLoggedIn={Boolean(session?.user)}
+      signOutButton={<SignOutButton />}
+    />
+  );
 }
 
 export default function Header() {
@@ -61,7 +74,7 @@ export default function Header() {
             </nav>
           }
         >
-          <NavLinks />
+          <HeaderNavLinks />
         </Suspense>
       </div>
     </header>

@@ -4,6 +4,7 @@ import { Pagination } from "@/components/Pagination";
 import { getMeetings, getMeetingsTotalPages } from "@/lib/meetings-db";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { auth } from "@/auth";
 
 export default async function MeetingsPage(props: {
   searchParams?: Promise<{ query?: string; page?: string; date?: string }>;
@@ -34,6 +35,9 @@ export default async function MeetingsPage(props: {
 
   const meetings = await getMeetings(query, currentPage, date);
 
+  const session = await auth();
+  const user = session?.user;
+
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-gutter py-10 sm:py-14">
       <section aria-labelledby="meetings-title">
@@ -57,14 +61,16 @@ export default async function MeetingsPage(props: {
           ))}
         </div>
         <Pagination totalPages={totalPages} />
-        <div className="mt-4 flex gap-2">
-          <Link
-            href={`/meetings/new`}
-            className="inline-flex min-h-10 items-center justify-center rounded-md bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-          >
-            Create Meeting
-          </Link>
-        </div>
+        {user && (
+          <div className="mt-4 flex gap-2">
+            <Link
+              href={`/meetings/new`}
+              className="inline-flex min-h-10 items-center justify-center rounded-md bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              Create Meeting
+            </Link>
+          </div>
+        )}
       </section>
     </main>
   );

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { SacramentMeeting } from "@/lib/types";
 import { deleteMeeting } from "@/lib/actions";
+import { auth } from "@/auth";
 
 interface MeetingCardProps {
   meeting: SacramentMeeting;
@@ -16,7 +17,10 @@ function formatMeetingDate(date: string): string {
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
-export default function MeetingCard({ meeting }: MeetingCardProps) {
+export default async function MeetingCard({ meeting }: MeetingCardProps) {
+  const session = await auth();
+  const user = session?.user;
+
   return (
     <div className="flex h-full flex-col">
       <Link
@@ -80,7 +84,8 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
         </article>
       </Link>
 
-      <div className="mt-4 flex gap-2">
+      {user && (
+        <div className="mt-4 flex gap-2">
         <Link
           href={`/meetings/${meeting.id}/edit`}
           className="inline-flex min-h-9 items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
@@ -96,6 +101,7 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
           </button>
         </form>
       </div>
+      )}      
     </div>
   );
 }

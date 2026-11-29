@@ -1,6 +1,7 @@
 import type { NextAuthConfig } from 'next-auth';
 
 export const authConfig = {
+  secret: process.env.AUTH_SECRET ?? process.env.BETTER_AUTH_SECRET,
   pages: {
     signIn: '/login', // use your own login page instead of the Auth.js default
   },
@@ -8,8 +9,11 @@ export const authConfig = {
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
 
-      // Protect all routes under /dashboard
-      const isProtected = nextUrl.pathname.startsWith('/dashboard');
+      // Protect dashboard and meeting administration routes
+      const isProtected =
+        nextUrl.pathname.startsWith('/dashboard') ||
+        nextUrl.pathname === '/meetings/new' ||
+        /^\/meetings\/[^/]+\/edit\/?$/.test(nextUrl.pathname);
 
       if (isProtected) {
         if (isLoggedIn) return true;
@@ -18,7 +22,7 @@ export const authConfig = {
 
       // Redirect already-logged-in users away from the login page
       if (isLoggedIn && nextUrl.pathname === '/login') {
-        return Response.redirect(new URL('/dashboard', nextUrl));
+        return Response.redirect(new URL('/', nextUrl));
       }
 
       return true;

@@ -2,9 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 
-export default function NavLinks() {
+type NavLinksProps = {
+  isLoggedIn: boolean;
+  signOutButton: ReactNode;
+};
+
+export default function NavLinks({ isLoggedIn, signOutButton }: NavLinksProps) {
   const pathname = usePathname();
+
+  function getLinkState(href: string) {
+    const isActive =
+      pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+
+    return {
+      "aria-current": isActive ? ("page" as const) : undefined,
+    };
+  }
 
   const isMeetingsActive =
     pathname === "/meetings" || pathname.startsWith("/meetings/");
@@ -27,6 +42,18 @@ export default function NavLinks() {
       >
         Meetings
       </Link>
+
+      {!isLoggedIn && (
+        <Link
+          className="font-medium text-muted transition-colors hover:text-brand-strong"
+          href="/login"
+          {...getLinkState("/login")}
+        >
+          Log in
+        </Link>
+      )}
+
+      {isLoggedIn && signOutButton}
     </nav>
   );
 }

@@ -238,6 +238,7 @@ export async function authenticate(
 ) {
   try {
     await signIn('credentials', formData);
+    formData.set('redirectTo', '/');
   } catch (error) {
     if (error instanceof AuthError) {
       switch (error.type) {

@@ -1,6 +1,7 @@
 import type { SacramentMeeting } from "@/lib/types";
 import { deleteMeeting } from "@/lib/actions";
 import Link from "next/link";
+import { auth } from "@/auth";
 
 interface MeetingDetailProps {
   meeting: SacramentMeeting;
@@ -16,7 +17,7 @@ function formatMeetingDate(date: string): string {
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
-export default function MeetingDetail({ meeting }: MeetingDetailProps) {
+export default async function MeetingDetail({ meeting }: MeetingDetailProps) {
   const openingItems = [
     {
       label: "Opening hymn",
@@ -32,6 +33,9 @@ export default function MeetingDetail({ meeting }: MeetingDetailProps) {
     { label: "Closing prayer", value: meeting.closingPrayer },
   ];
 
+  const session = await auth();
+  const user = session?.user;
+
   return (
     <article className="overflow-hidden rounded-md border border-line bg-surface">
       <header className="border-b border-line px-5 py-5 sm:px-7">
@@ -43,7 +47,6 @@ export default function MeetingDetail({ meeting }: MeetingDetailProps) {
         </h1>
         <p className="mt-2 text-sm text-muted">Meeting {meeting.id}</p>
       </header>
-
       <div className="grid gap-x-12 gap-y-10 p-5 sm:grid-cols-2 sm:p-7">
         <section aria-labelledby="meeting-leadership">
           <h2
@@ -141,24 +144,24 @@ export default function MeetingDetail({ meeting }: MeetingDetailProps) {
           </section>
         </section>
       </div>
-
-      <div className="mt-4 flex gap-2">
-        <Link
-          href={`/meetings/${meeting.id}/edit`}
-          className="inline-flex min-h-9 items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-        >
-          Edit
-        </Link>
-        <form action={deleteMeeting.bind(null, meeting.id)}>
-          <button
-            type="submit"
-            className="min-h-9 rounded-md border border-accent/30 bg-surface px-4 py-2 text-sm font-semibold text-accent transition-colors hover:border-accent hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      {user && (
+        <div className="mt-4 flex gap-2">
+          <Link
+            href={`/meetings/${meeting.id}/edit`}
+            className="inline-flex min-h-9 items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
-            Delete
-          </button>
-        </form>
-      </div>
-
+            Edit
+          </Link>
+          <form action={deleteMeeting.bind(null, meeting.id)}>
+            <button
+              type="submit"
+              className="min-h-9 rounded-md border border-accent/30 bg-surface px-4 py-2 text-sm font-semibold text-accent transition-colors hover:border-accent hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Delete
+            </button>
+          </form>
+        </div>
+      )}
       <div className="border-t border-line px-5 py-4 sm:px-7">
         <Link
           className="text-sm font-medium text-brand hover:text-brand-strong"

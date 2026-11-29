@@ -5,6 +5,14 @@ const sql = neon(process.env.DATABASE_URL!);
 
 const ITEMS_PER_PAGE = 5;
 
+export interface User {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  password_hash: string;
+}
+
 export async function getMeetings(
   query: string = "",
   currentPage: number = 1,
@@ -174,4 +182,13 @@ export async function deleteMeetingFromDb(id: number): Promise<boolean> {
   `;
 
   return rows.length > 0;
+}
+
+export async function getUserByEmail(email: string): Promise<User | null> {
+  const rows = await sql`
+    SELECT *
+    FROM users
+    WHERE email = ${email}
+  `;
+  return (rows[0] as unknown as User) ?? null;
 }
